@@ -372,7 +372,7 @@ function loadS1() {
   const w = S.s1[idx];
   const sameLen = S.set.filter(x => x !== w && x.h.length === w.h.length);
   const pool = sameLen.length >= 3 ? sameLen : S.set.filter(x => x !== w);
-  c1 = { w, wrong: 0, step: 1, done: false, opts: shuffle([w, ...shuffle(pool).slice(0, 3)]) };
+  c1 = { w, wrong: 0, step: 1, done: false, bad: new Set(), opts: shuffle([w, ...shuffle(pool).slice(0, 3)]) };
   renderS1();
 }
 function s1Clues(w) {
@@ -393,7 +393,7 @@ function renderS1() {
     const b = document.createElement('button'); b.className = 'opt';
     b.innerHTML = `<span class="hz" style="${hzSize(o.h)}">${o.h}</span>`;
     if (c1.done) { b.disabled = true; if (o === w) b.classList.add('right'); }
-    else if (o._x) { b.classList.add('wrong'); b.disabled = true; }
+    else if (c1.bad.has(o)) { b.classList.add('wrong'); b.disabled = true; }
     b.onclick = () => pickS1(o, b); $('s1Opts').appendChild(b);
   });
 }
@@ -409,7 +409,7 @@ function pickS1(o) {
     $('s1Fb').innerHTML = `<div class="fb ok">✔ Chính xác! <span class="hz">${c1.w.h}</span> <span class="py">${c1.w.p}</span> - ${c1.w.m} (+${pts} điểm)</div>`;
     $('nextBtn').hidden = false; $('nextBtn').textContent = idx === S.s1.length - 1 ? 'Sang Màn 2 ➜' : 'Từ tiếp theo ➜'; header();
   } else {
-    o._x = true; c1.wrong++; c1.step = Math.min(4, c1.step + 1); $('s1Fb').innerHTML = ''; renderS1();
+    c1.bad.add(o); c1.wrong++; c1.step = Math.min(4, c1.step + 1); $('s1Fb').innerHTML = ''; renderS1();
   }
 }
 
